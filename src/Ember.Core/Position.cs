@@ -9,11 +9,11 @@ public class Position
     private readonly Bitboard[] _byColor = new Bitboard[2];
     private readonly Piece?[] _board = new Piece?[64];
 
-    private Color SideToMove { get; set; }
-    private CastlingRights CastlingRights { get; set; }
+    public Color SideToMove { get; private set; }
+    public CastlingRights CastlingRights { get; private set; }
     public Square? EnPassantSquare { get; private set; }
-    private int HalfmoveClock { get; set; }
-    private int FullmoveClock { get; set; }
+    public int HalfmoveClock { get; private set; }
+    public int FullmoveClock { get; private set; }
 
     public static Position FromFen(string fen)
     {
@@ -34,6 +34,8 @@ public class Position
         
         return position;
     }
+
+    public Piece? PieceAt(Square square) => _board[(int)square];
 
     public override string ToString()
     {
