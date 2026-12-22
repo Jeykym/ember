@@ -49,6 +49,48 @@ public class AttacksTests
         Assert.Equal(0UL, Attacks.Pawn(Square.E1, Color.Black));
     }
 
+    [Fact]
+    public void Rook_StopsAtBlockersAndEdges()
+    {
+        Assert.Equal(
+            Bb(Square.E1, Square.E2, Square.E3, Square.E5, Square.E6, Square.E7, Square.E8,
+               Square.A4, Square.B4, Square.C4, Square.D4, Square.F4, Square.G4, Square.H4),
+            Attacks.Rook(Square.E4, 0));
+
+        Assert.Equal(
+            Bb(Square.A2, Square.A3, Square.A4, Square.B1, Square.C1),
+            Attacks.Rook(Square.A1, Bb(Square.A1, Square.A4, Square.A6, Square.C1)));
+
+        Assert.Equal(
+            Bb(Square.H7, Square.G8),
+            Attacks.Rook(Square.H8, Bb(Square.H8, Square.H7, Square.G8)));
+    }
+
+    [Fact]
+    public void Bishop_StopsAtBlockersAndEdges()
+    {
+        Assert.Equal(
+            Bb(Square.B1, Square.C2, Square.D3, Square.F5, Square.G6, Square.H7,
+               Square.H1, Square.G2, Square.F3, Square.D5, Square.C6, Square.B7, Square.A8),
+            Attacks.Bishop(Square.E4, 0));
+
+        Assert.Equal(
+            Bb(Square.B2, Square.A3, Square.D2, Square.E3, Square.F4),
+            Attacks.Bishop(Square.C1, Bb(Square.C1, Square.F4, Square.H6)));
+
+        Assert.Equal(
+            Bb(Square.G7),
+            Attacks.Bishop(Square.H8, Bb(Square.H8, Square.G7)));
+    }
+
+    [Fact]
+    public void Queen_AttacksLikeBishopAndRook()
+    {
+        Assert.Equal(
+            Bb(Square.A2, Square.A3, Square.B1, Square.B2, Square.C3),
+            Attacks.Queen(Square.A1, Bb(Square.A1, Square.A3, Square.B1, Square.C3, Square.E5)));
+    }
+
     private static ulong Bb(params Square[] squares) =>
         squares.Aggregate(0UL, (bb, square) => bb | 1UL << (int)square);
 }

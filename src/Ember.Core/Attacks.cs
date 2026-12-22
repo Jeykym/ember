@@ -15,6 +15,49 @@ public static class Attacks
     public static Bitboard Pawn(Square square, Color color) =>
         color == Color.White ? WhitePawnTable[(int)square] : BlackPawnTable[(int)square];
 
+    public static Bitboard Bishop(Square square, Bitboard occupied)
+    {
+        var bishop = 1UL << (int)square;
+
+        return Ray(bishop, occupied, BitboardExtensions.NorthEast) |
+               Ray(bishop, occupied, BitboardExtensions.NorthWest) |
+               Ray(bishop, occupied, BitboardExtensions.SouthEast) |
+               Ray(bishop, occupied, BitboardExtensions.SouthWest);
+    }
+
+    public static Bitboard Rook(Square square, Bitboard occupied)
+    {
+        var rook = 1UL << (int)square;
+
+        return Ray(rook, occupied, BitboardExtensions.North) |
+               Ray(rook, occupied, BitboardExtensions.South) |
+               Ray(rook, occupied, BitboardExtensions.East) |
+               Ray(rook, occupied, BitboardExtensions.West);
+    }
+
+    public static Bitboard Queen(Square square, Bitboard occupied) =>
+        Bishop(square, occupied) | Rook(square, occupied);
+
+    private static Bitboard Ray(Bitboard from, Bitboard occupied, Func<Bitboard, Bitboard> step)
+    {
+        var attacks = 0UL;
+        var current = step(from);
+
+        while (current != 0)
+        {
+            attacks |= current;
+            
+            if ((current & occupied) != 0)
+            {
+                break;
+            }
+            
+            current = step(current);
+        }
+
+        return attacks;
+    }
+
     private static Bitboard[] BuildKingTable()
     {
         var table = new Bitboard[64];
