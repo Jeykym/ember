@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Numerics;
+using System.Text;
 using Ember.Core.Common;
 
 namespace Ember.Core;
@@ -25,6 +26,10 @@ public class Position
         var position = new Position();
 
         position.PlacePieces(parts[0]);
+
+        if (!position.HasOneKing(Color.White) || !position.HasOneKing(Color.Black))
+            throw new FormatException($"Each side needs exactly one king: '{fen}'");
+
         position.SetSideToMove(char.Parse(parts[1]));
         position.SetCastlingRights(parts[2]);
         position.SetEnPassantSquare(parts[3]);
@@ -36,6 +41,34 @@ public class Position
     }
 
     public Piece? PieceAt(Square square) => _board[(int)square];
+
+    public Bitboard Occupied() => _byColor[(int)Color.White] | _byColor[(int)Color.Black];
+
+    public Bitboard Pieces(PieceType type, Color color) => _byType[(int)type] & _byColor[(int)color];
+
+    public bool IsAttacked(Square square, Color by)
+    {
+        var occupied = Occupied();
+
+        var king = Attacks.King(square) & Pieces(PieceType.King, by);
+        var knights = Attacks.Knight(square) & Pieces(PieceType.Knight, by);
+        var bishops = Attacks.Bishop(square, occupied) & Pieces(PieceType.Bishop, by);
+        var rooks = Attacks.Rook(square, occupied) & Pieces(PieceType.Rook, by);
+        var queens = Attacks.Queen(square, occupied) & Pieces(PieceType.Queen, by);
+
+        // Looking back from the target, so pawns use the opposite color's direction.
+        var pawns = Attacks.Pawn(square, by.Opposite()) & Pieces(PieceType.Pawn, by);
+
+        return (king | knights | bishops | rooks | queens | pawns) != 0;
+    }
+
+    public bool IsInCheck(Color color)
+    {
+        var king = Pieces(PieceType.King, color);
+        var square = (Square)BitOperations.TrailingZeroCount(king);
+
+        return IsAttacked(square, color.Opposite());
+    }
 
     public override string ToString()
     {
@@ -88,6 +121,8 @@ public class Position
 
         return true;
     }
+
+    private bool HasOneKing(Color color) => BitOperations.PopCount(Pieces(PieceType.King, color)) == 1;
 
     private void PlacePieces(string placement)
     {
