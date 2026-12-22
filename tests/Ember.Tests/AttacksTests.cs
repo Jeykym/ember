@@ -15,8 +15,22 @@ public class AttacksTests
     [InlineData(Square.H4, new[] { Square.G3, Square.H3, Square.G4, Square.G5, Square.H5 })]
     public void King_AttacksAdjacentSquares(Square from, Square[] expected)
     {
-        var expectedBitboard = expected.Aggregate(0UL, (bb, square) => bb | 1UL << (int)square);
-
-        Assert.Equal(expectedBitboard, Attacks.King(from));
+        Assert.Equal(Bb(expected), Attacks.King(from));
     }
+
+    [Theory]
+    [InlineData(Square.E4, new[] { Square.D2, Square.F2, Square.C3, Square.G3, Square.C5, Square.G5, Square.D6, Square.F6 })]
+    [InlineData(Square.A1, new[] { Square.C2, Square.B3 })]
+    [InlineData(Square.H1, new[] { Square.F2, Square.G3 })]
+    [InlineData(Square.A8, new[] { Square.B6, Square.C7 })]
+    [InlineData(Square.H8, new[] { Square.G6, Square.F7 })]
+    [InlineData(Square.B4, new[] { Square.A2, Square.C2, Square.D3, Square.D5, Square.A6, Square.C6 })]
+    [InlineData(Square.G4, new[] { Square.F2, Square.H2, Square.E3, Square.E5, Square.F6, Square.H6 })]
+    public void Knight_AttacksJumpSquares(Square from, Square[] expected)
+    {
+        Assert.Equal(Bb(expected), Attacks.Knight(from));
+    }
+
+    private static ulong Bb(Square[] squares) =>
+        squares.Aggregate(0UL, (bb, square) => bb | 1UL << (int)square);
 }
