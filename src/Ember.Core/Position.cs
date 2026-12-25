@@ -44,6 +44,10 @@ public class Position
 
     public Bitboard Occupied() => _byColor[(int)Color.White] | _byColor[(int)Color.Black];
 
+    public Bitboard Pieces(PieceType type) => _byType[(int)type];
+    
+    public Bitboard Pieces(Color color) => _byColor[(int)color];
+    
     public Bitboard Pieces(PieceType type, Color color) => _byType[(int)type] & _byColor[(int)color];
 
     public bool IsAttacked(Square square, Color by)
@@ -65,7 +69,7 @@ public class Position
     public bool IsInCheck(Color color)
     {
         var king = Pieces(PieceType.King, color);
-        var square = (Square)BitOperations.TrailingZeroCount(king);
+        var square = king.FirstSquare();
 
         return IsAttacked(square, color.Opposite());
     }
@@ -191,7 +195,7 @@ public class Position
 
     private void Put(Piece piece, Square square)
     {
-        var mask = 1UL << (int)square;
+        var mask = square.ToBitboard();
         
         _board[(int)square] = piece;
         _byType[(int)piece.Type] |= mask;

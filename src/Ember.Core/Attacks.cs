@@ -17,7 +17,7 @@ public static class Attacks
 
     public static Bitboard Bishop(Square square, Bitboard occupied)
     {
-        var bishop = 1UL << (int)square;
+        var bishop = square.ToBitboard();
 
         return Ray(bishop, occupied, BitboardExtensions.NorthEast) |
                Ray(bishop, occupied, BitboardExtensions.NorthWest) |
@@ -27,7 +27,7 @@ public static class Attacks
 
     public static Bitboard Rook(Square square, Bitboard occupied)
     {
-        var rook = 1UL << (int)square;
+        var rook = square.ToBitboard();
 
         return Ray(rook, occupied, BitboardExtensions.North) |
                Ray(rook, occupied, BitboardExtensions.South) |
