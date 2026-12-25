@@ -141,6 +141,63 @@ public class MoveGeneratorTests
         Assert.All(MoveGenerator.Generate(position), move => Assert.Equal(Square.A8, move.From));
     }
 
+    [Theory]
+    [InlineData("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1", "e1c1 e1g1")]
+    [InlineData("r3k2r/8/8/8/8/8/8/R3K2R b KQkq - 0 1", "e8c8 e8g8")]
+    [InlineData("r3k2r/8/8/8/8/8/8/R3K2R w Kkq - 0 1", "e1g1")]
+    [InlineData("r3k2r/8/8/8/8/8/8/R3K2R b KQq - 0 1", "e8c8")]
+    [InlineData("r3k2r/8/8/8/8/8/8/R3K2R w kq - 0 1", "")]
+    public void Generate_Castling_NeedsRights(string fen, string expected)
+    {
+        Assert.Equal(expected, CastlingMoves(fen));
+    }
+
+    [Theory]
+    [InlineData("7k/8/8/8/8/8/8/R3KB1R w KQ - 0 1", "e1c1")]
+    [InlineData("7k/8/8/8/8/8/8/R3K1NR w KQ - 0 1", "e1c1")]
+    [InlineData("7k/8/8/8/8/8/8/RN2K2R w KQ - 0 1", "e1g1")]
+    [InlineData("7k/8/8/8/8/8/8/R1B1K2R w KQ - 0 1", "e1g1")]
+    [InlineData("7k/8/8/8/8/8/8/R2QK2R w KQ - 0 1", "e1g1")]
+    [InlineData("rn2k1nr/8/8/8/8/8/8/K7 b kq - 0 1", "")]
+    public void Generate_Castling_NeedsEmptySquares(string fen, string expected)
+    {
+        Assert.Equal(expected, CastlingMoves(fen));
+    }
+
+    // One rook attacks along each file from B to G. Only B is allowed.
+    [Theory]
+    [InlineData("1r5k/8/8/8/8/8/8/R3K2R w KQ - 0 1", "e1c1 e1g1")]
+    [InlineData("2r4k/8/8/8/8/8/8/R3K2R w KQ - 0 1", "e1g1")]
+    [InlineData("3r3k/8/8/8/8/8/8/R3K2R w KQ - 0 1", "e1g1")]
+    [InlineData("4r2k/8/8/8/8/8/8/R3K2R w KQ - 0 1", "")]
+    [InlineData("k4r2/8/8/8/8/8/8/R3K2R w KQ - 0 1", "e1c1")]
+    [InlineData("k5r1/8/8/8/8/8/8/R3K2R w KQ - 0 1", "e1c1")]
+    [InlineData("r3k2r/8/8/8/8/8/8/K4R2 b kq - 0 1", "e8c8")]
+    [InlineData("r3k2r/8/8/8/8/8/8/3R3K b kq - 0 1", "e8g8")]
+    public void Generate_Castling_NeedsSafeKingPath(string fen, string expected)
+    {
+        Assert.Equal(expected, CastlingMoves(fen));
+    }
+
+    [Fact]
+    public void Generate_FlagsCastling()
+    {
+        var moves = MoveGenerator.Generate(Position.FromFen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1"));
+
+        Assert.Contains(new Move(Square.E1, Square.G1, MoveFlag.KingCastle), moves);
+        Assert.Contains(new Move(Square.E1, Square.C1, MoveFlag.QueenCastle), moves);
+    }
+
+    private static string CastlingMoves(string fen)
+    {
+        var moves = MoveGenerator.Generate(Position.FromFen(fen))
+            .Where(move => move.Flag is MoveFlag.KingCastle or MoveFlag.QueenCastle)
+            .Select(move => move.ToString())
+            .Order(StringComparer.Ordinal);
+
+        return string.Join(' ', moves);
+    }
+
     private static string MovesFrom(string fen, Square from)
     {
         var moves = MoveGenerator.Generate(Position.FromFen(fen))

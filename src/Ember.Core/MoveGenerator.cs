@@ -55,10 +55,44 @@ public static class MoveGenerator
                 AddMoves(from, attacks & ~occupied, MoveFlag.Quiet, moves);
             }
 
+            // Drops the piece just handled (clears the lowest set bit).
             remaining &= remaining - 1;
         }
 
+        AddCastling(position, moves);
+
         return moves;
+    }
+
+    private static void AddCastling(Position position, List<Move> moves)
+    {
+        var whiteToMove = position.SideToMove == Color.White;
+        var opponent = position.SideToMove.Opposite();
+        var king = whiteToMove ? Square.E1 : Square.E8;
+        var kingside = whiteToMove ? CastlingRights.WhiteKingside : CastlingRights.BlackKingside;
+        var queenside = whiteToMove ? CastlingRights.WhiteQueenside : CastlingRights.BlackQueenside;
+
+        if (position.IsAttacked(king, opponent)) return;
+
+        if (position.CastlingRights.HasFlag(kingside)
+            && position.PieceAt(king + 1) is null
+            && position.PieceAt(king + 2) is null
+            && !position.IsAttacked(king + 1, opponent)
+            && !position.IsAttacked(king + 2, opponent))
+        {
+            moves.Add(new Move(king, king + 2, MoveFlag.KingCastle));
+        }
+
+        // The king never crosses the b-file, so that square may be attacked.
+        if (position.CastlingRights.HasFlag(queenside)
+            && position.PieceAt(king - 1) is null
+            && position.PieceAt(king - 2) is null
+            && position.PieceAt(king - 3) is null
+            && !position.IsAttacked(king - 1, opponent)
+            && !position.IsAttacked(king - 2, opponent))
+        {
+            moves.Add(new Move(king, king - 2, MoveFlag.QueenCastle));
+        }
     }
 
     private static Bitboard SinglePush(Square from, Color color, Bitboard occupied) =>
